@@ -1,0 +1,115 @@
+# Kamstrup IR gateway – prebuilt standalone image (no secrets.yaml required).
+# On first boot it starts the setup hotspot "Kamstrup-IR opsaetning" (password: kamstrup1234).
+# Open http://192.168.4.1, log in with default password "kamstrup", and configure WiFi, MQTT and a new password in the web UI.
+
+substitutions:
+  name: kamstrup-ir
+  version: "1.3.0"
+
+esphome:
+  name: ${name}
+  friendly_name: Kamstrup IR-gateway
+  project:
+    name: mrdonnii.kamstrup-ir-gateway
+    version: ${version}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+logger:
+  level: INFO
+
+wifi:
+  power_save_mode: none
+  ap:
+    ssid: "Kamstrup-IR opsaetning"
+    password: "kamstrup1234"
+
+ota:
+  - platform: esphome
+
+safe_mode:
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/Copenhagen
+    servers: [0.pool.ntp.org, 1.pool.ntp.org, 2.pool.ntp.org]
+
+mqtt:
+  id: mqtt_client
+  broker: 192.168.1.10
+  port: 1883
+  client_id: kamstrup-ir-gateway
+  discovery: false
+  topic_prefix: kamstir/esphome
+  birth_message:
+    topic: kamstir/smart_gateways/status
+    payload: online
+    retain: true
+  will_message:
+    topic: kamstir/smart_gateways/status
+    payload: offline
+    retain: true
+
+web_server_base:
+
+kmp_gateway:
+  id: kmp
+  mqtt_root: kamstir
+  tx_pin: 15
+  rx_pin: 18
+  version: ${version}
+  web_password: "kamstrup"
+  read_interval: 15min
+  time_id: sntp_time
+  registers:
+    - {register: 68, key: volume, monotonic: true, name: "Målerstand", unit_of_measurement: "m3", device_class: water, state_class: total_increasing, accuracy_decimals: 3}
+    - {register: 74, key: flow, name: "Flow", unit_of_measurement: "l/h", accuracy_decimals: 0}
+    - {register: 99, key: leak_burst, name: "Måleralarmer (rå)", accuracy_decimals: 0}
+    - {register: 1004, key: hourcounter, monotonic: true, name: "Driftstimer", unit_of_measurement: "h", accuracy_decimals: 0}
+    - {register: 292, key: water_temp, name: "Vandtemperatur", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 293, key: water_temp_min_m, name: "Laveste vandtemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 294, key: water_temp_max_m, name: "Højeste vandtemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 299, key: meter_temp, name: "Målertemperatur", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 300, key: meter_temp_min_m, name: "Laveste målertemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 301, key: meter_temp_max_m, name: "Højeste målertemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 139, key: maxflow_m, name: "Største flow i måneden", unit_of_measurement: "l/h", accuracy_decimals: 0}
+    - {register: 138, key: maxflowdate_m, name: "Dato for største flow", accuracy_decimals: 0}
+    - {register: 141, key: minflow_m, name: "Mindste flow i måneden", unit_of_measurement: "l/h", accuracy_decimals: 0}
+    - {register: 140, key: minflowdate_m, name: "Dato for mindste flow", accuracy_decimals: 0}
+    - {register: 113, key: infoevent, name: "Info-hændelser (antal)", accuracy_decimals: 0}
+    - {register: 1003, key: device_date, name: "Målerdato", accuracy_decimals: 0}
+  status:
+    name: "Status"
+  meter_info:
+    name: "Måler"
+  ir_pins:
+    name: "IR-øje (ben)"
+  scan_result:
+    name: "Scan-resultat"
+  reads_ok:
+    name: "Gode aflæsninger"
+  reads_failed:
+    name: "Fejlede aflæsninger"
+  glitches:
+    name: "Afviste fejlværdier"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      id: wifi_ip
+      name: "IP-adresse"
+
+sensor:
+  - platform: wifi_signal
+    id: wifi_rssi
+    name: "WiFi-signal"
+    update_interval: 60s

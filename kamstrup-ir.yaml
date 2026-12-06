@@ -1,0 +1,128 @@
+# Kamstrup IR gateway – own firmware for the smartgateways.nl "Kamst-IR" box (ESP32).
+# Reads the Kamstrup Multical 21 water meter through the optical eye (KMP, no encryption key needed)
+# and publishes to the same MQTT topics as the original firmware, so Home Assistant keeps its entities.
+#
+# Secrets (wifi, mqtt, web, ota) live in secrets.yaml next to this file on the build machine – never here.
+
+substitutions:
+  name: kamstrup-ir
+  version: "1.3.0"
+
+esphome:
+  name: ${name}
+  friendly_name: Kamstrup IR-gateway
+  project:
+    name: mrdonnii.kamstrup-ir-gateway
+    version: ${version}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  # Fallback hotspot if the saved network cannot be reached for 1 minute.
+  # The web page (with login) is then at http://192.168.4.1
+  ap:
+    ssid: "Kamstrup-IR opsaetning"
+    password: !secret ap_password
+
+# Firmware updates only through the ESPHome OTA protocol (password protected).
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+safe_mode:
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/Copenhagen
+    servers: [0.pool.ntp.org, 1.pool.ntp.org, 2.pool.ntp.org]
+
+mqtt:
+  id: mqtt_client
+  broker: !secret mqtt_broker
+  port: 1883
+  username: !secret mqtt_user
+  password: !secret mqtt_password
+  client_id: kamstrup-ir-gateway
+  discovery: false
+  # Broker, login, topic root and birth/will topics can be changed on the web page (saved in flash).
+  topic_prefix: kamstir/esphome
+  birth_message:
+    topic: kamstir/smart_gateways/status
+    payload: online
+    retain: true
+  will_message:
+    topic: kamstir/smart_gateways/status
+    payload: offline
+    retain: true
+
+# Own web UI (login, password change, tools) is served by kmp_gateway on port 80.
+web_server_base:
+
+kmp_gateway:
+  id: kmp
+  mqtt_root: kamstir
+  # IR eye of this box (found by the pin search); used until a new search finds others
+  tx_pin: 15
+  rx_pin: 18
+  version: ${version}
+  web_password: !secret web_password
+  read_interval: 15min
+  time_id: sntp_time
+  registers:
+    - {register: 68, key: volume, monotonic: true, name: "Målerstand", unit_of_measurement: "m3", device_class: water, state_class: total_increasing, accuracy_decimals: 3}
+    - {register: 74, key: flow, name: "Flow", unit_of_measurement: "l/h", accuracy_decimals: 0}
+    - {register: 99, key: leak_burst, name: "Måleralarmer (rå)", accuracy_decimals: 0}
+    - {register: 1004, key: hourcounter, monotonic: true, name: "Driftstimer", unit_of_measurement: "h", accuracy_decimals: 0}
+    - {register: 292, key: water_temp, name: "Vandtemperatur", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 293, key: water_temp_min_m, name: "Laveste vandtemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 294, key: water_temp_max_m, name: "Højeste vandtemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 299, key: meter_temp, name: "Målertemperatur", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 300, key: meter_temp_min_m, name: "Laveste målertemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 301, key: meter_temp_max_m, name: "Højeste målertemp. (måned)", unit_of_measurement: "C", accuracy_decimals: 0}
+    - {register: 139, key: maxflow_m, name: "Største flow i måneden", unit_of_measurement: "l/h", accuracy_decimals: 0}
+    - {register: 138, key: maxflowdate_m, name: "Dato for største flow", accuracy_decimals: 0}
+    - {register: 141, key: minflow_m, name: "Mindste flow i måneden", unit_of_measurement: "l/h", accuracy_decimals: 0}
+    - {register: 140, key: minflowdate_m, name: "Dato for mindste flow", accuracy_decimals: 0}
+    - {register: 113, key: infoevent, name: "Info-hændelser (antal)", accuracy_decimals: 0}
+    - {register: 1003, key: device_date, name: "Målerdato", accuracy_decimals: 0}
+  status:
+    name: "Status"
+  meter_info:
+    name: "Måler"
+  ir_pins:
+    name: "IR-øje (ben)"
+  scan_result:
+    name: "Scan-resultat"
+  reads_ok:
+    name: "Gode aflæsninger"
+  reads_failed:
+    name: "Fejlede aflæsninger"
+  glitches:
+    name: "Afviste fejlværdier"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      id: wifi_ip
+      name: "IP-adresse"
+
+sensor:
+  - platform: wifi_signal
+    id: wifi_rssi
+    name: "WiFi-signal"
+    update_interval: 60s

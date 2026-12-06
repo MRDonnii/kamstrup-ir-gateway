@@ -1,0 +1,98 @@
+# Example Home Assistant MQTT package for Kamstrup IR Gateway (Multical 21).
+# Place under packages/ in Home Assistant if you keep MQTT discovery disabled on the gateway
+# (or simply enable Home Assistant discovery directly in the gateway web UI instead).
+
+mqtt:
+  sensor:
+    - name: "Vandmåler total"
+      unique_id: kamstrup_ir_volume
+      state_topic: "kamstir/reading/volume"
+      availability_topic: "kamstir/smart_gateways/status"
+      unit_of_measurement: "m³"
+      device_class: water
+      state_class: total_increasing
+      value_template: "{{ value | float if (value | float(0)) > 0 else None }}"
+      device:
+        identifiers: kamstrup_smart_gateway
+        name: Kamstrup IR Gateway
+        manufacturer: Kamstrup
+        model: Multical 21 via IR
+
+    - name: "Vandmåler flow"
+      unique_id: kamstrup_ir_flow
+      state_topic: "kamstir/reading/flow"
+      availability_topic: "kamstir/smart_gateways/status"
+      unit_of_measurement: "L/h"
+      state_class: measurement
+      value_template: "{{ value | float(0) }}"
+      device:
+        identifiers: kamstrup_smart_gateway
+
+    - name: "Vandmåler aktive alarmer"
+      unique_id: kamstrup_ir_alarms
+      state_topic: "kamstir/reading/alarms"
+      availability_topic: "kamstir/smart_gateways/status"
+      device:
+        identifiers: kamstrup_smart_gateway
+
+    - name: "Vandmåler vandtemperatur"
+      unique_id: kamstrup_ir_water_temp
+      state_topic: "kamstir/reading/water_temp"
+      availability_topic: "kamstir/smart_gateways/status"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      value_template: "{{ value | float(0) }}"
+      device:
+        identifiers: kamstrup_smart_gateway
+
+    - name: "Vandmåler målertemperatur"
+      unique_id: kamstrup_ir_meter_temp
+      state_topic: "kamstir/reading/meter_temp"
+      availability_topic: "kamstir/smart_gateways/status"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      value_template: "{{ value | float(0) }}"
+      device:
+        identifiers: kamstrup_smart_gateway
+
+    - name: "Vandmåler max flow måned"
+      unique_id: kamstrup_ir_maxflow_m
+      state_topic: "kamstir/reading/maxflow_m"
+      availability_topic: "kamstir/smart_gateways/status"
+      unit_of_measurement: "L/h"
+      state_class: measurement
+      value_template: "{{ value | float(0) }}"
+      device:
+        identifiers: kamstrup_smart_gateway
+
+    - name: "Vandmåler driftstimer"
+      unique_id: kamstrup_ir_hourcounter
+      state_topic: "kamstir/reading/hourcounter"
+      availability_topic: "kamstir/smart_gateways/status"
+      unit_of_measurement: "h"
+      state_class: total_increasing
+      value_template: "{{ value | float(0) }}"
+      device:
+        identifiers: kamstrup_smart_gateway
+
+    - name: "Kamstrup WiFi RSSI"
+      unique_id: kamstrup_ir_wifi_rssi
+      state_topic: "kamstir/smart_gateways/wifi_rssi"
+      availability_topic: "kamstir/smart_gateways/status"
+      unit_of_measurement: "dBm"
+      device_class: signal_strength
+      state_class: measurement
+      entity_category: diagnostic
+      value_template: "{{ value | float(0) }}"
+      device:
+        identifiers: kamstrup_smart_gateway
+
+    - name: "Kamstrup firmware"
+      unique_id: kamstrup_ir_running_firmware
+      state_topic: "kamstir/smart_gateways/running_firmware_version"
+      availability_topic: "kamstir/smart_gateways/status"
+      entity_category: diagnostic
+      device:
+        identifiers: kamstrup_smart_gateway

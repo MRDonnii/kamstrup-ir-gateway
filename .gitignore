@@ -1,0 +1,9 @@
+secrets.yaml
+.esphome/
+.cache/
+__pycache__/
+*.pyc
+*.log
+*.bin
+*.elf
+backup/
