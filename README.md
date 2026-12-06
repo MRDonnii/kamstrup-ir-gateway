@@ -56,9 +56,9 @@ Alle 16 registre hentes samlet i kun 2 KMP-pakker pr. aflæsning for at skåne v
 
 ### Mulighed A: Færdigbygget image fra Releases (uden ESPHome)
 
-1. Hent `kamstrup-ir-1.3.0-beta.1.factory.bin` under **Releases** og flash den via USB fra `0x0`:
+1. Hent `kamstrup-ir-1.3.0.factory.bin` under **Releases** og flash den via USB fra `0x0`:
    ```bash
-   esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash 0x0 kamstrup-ir-1.3.0-beta.1.factory.bin
+   esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash 0x0 kamstrup-ir-1.3.0.factory.bin
    ```
 2. Forbind til WiFi-netværket **`Kamstrup-IR opsaetning`** (kode: `kamstrup1234`) og åbn `http://192.168.4.1`.
 3. Log ind med standardkoden **`kamstrup`**, gå til **Indstillinger**, og gem dit eget WiFi, din MQTT-server og en ny adgangskode til siden.

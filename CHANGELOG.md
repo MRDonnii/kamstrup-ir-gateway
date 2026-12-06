@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0-beta.1 (2026-12-06)
+## 1.3.0 (2026-12-06)
 
 - **Decoded Multical 21 alarm flags (register `99`):** Active meter alarms (`DRY`, `REVERSE`, `LEAK`, `BURST`) are decoded in plain text in the web UI (with a prominent warning banner when tripped) and published to MQTT (`<prefix>/reading/alarms` and `<prefix>/reading/leak_burst`) as well as `/kamst-ir/api/read` (`active_alarms`). Register `113` (`infoevent`) is clarified as the lifetime info-event counter.
 - **24-hour & 7-day water consumption chart:** Built-in interactive bar chart in the web UI persisted in flash across reboots and OTA updates.
